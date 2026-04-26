@@ -8,84 +8,134 @@ export default function ResumeIQ() {
 
   const handleUpload = async () => {
     if (!file) return alert("Please select a file first!");
-    
     setLoading(true);
     const formData = new FormData();
     formData.append('file', file);
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/analyze', {
-        method: 'POST',
-        body: formData,
-      });
+      const response = await fetch('http://127.0.0.1:8000/analyze', { method: 'POST', body: formData });
       const data = await response.json();
       setResult(data);
     } catch (error) {
-      console.error("Error uploading:", error);
-      alert("Backend not running! Make sure python3 main.py is active.");
+      alert("Backend error! Ensure python3 main.py is running.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <main style={{ backgroundColor: '#080b10', color: '#e2e8f0', minHeight: '100vh', padding: '40px', fontFamily: 'sans-serif' }}>
-      <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-        <h1 style={{ fontSize: '42px', color: '#63b3ed' }}>RESUMEIQ <span style={{ color: '#4fd1c5' }}>PRO</span></h1>
-        <p style={{ color: '#94a3b8', marginBottom: '30px' }}>Upload your resume to trigger the AI Intelligence Analysis.</p>
+    <main style={{ backgroundColor: '#080b10', color: '#e2e8f0', minHeight: '100vh', padding: '40px', fontFamily: '"Inter", sans-serif' }}>
+      <div style={{ maxWidth: '900px', margin: '0 auto' }}>
+        
+        {/* Header */}
+        <header style={{ marginBottom: '40px' }}>
+          <h1 style={{ fontSize: '48px', color: '#63b3ed', fontWeight: '800', letterSpacing: '-1px' }}>
+            RESUMEIQ <span style={{ color: '#4fd1c5' }}>PRO</span>
+          </h1>
+          <p style={{ color: '#94a3b8', fontSize: '18px' }}>AI-Powered Professional Career Intelligence.</p>
+        </header>
 
-        {/* UPLOAD BOX */}
-        <div style={{ border: '2px dashed #1a2438', padding: '40px', borderRadius: '16px', textAlign: 'center', backgroundColor: '#0e1420' }}>
-          <input type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} style={{ marginBottom: '20px' }} />
-          <br />
+        {/* Upload Container */}
+        <section style={{ border: '1px solid #1a2438', padding: '50px', borderRadius: '28px', textAlign: 'center', backgroundColor: '#0e1420', boxShadow: '0 20px 50px rgba(0,0,0,0.6)' }}>
+          <div style={{ marginBottom: '25px' }}>
+            <input 
+              type="file" 
+              onChange={(e) => setFile(e.target.files?.[0] || null)} 
+              style={{ color: '#94a3b8', cursor: 'pointer' }} 
+            />
+          </div>
           <button 
             onClick={handleUpload}
             disabled={loading}
-            style={{ backgroundColor: '#63b3ed', color: '#080b10', padding: '12px 24px', borderRadius: '8px', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}
+            className="analyze-btn"
+            style={{ 
+              backgroundColor: loading ? '#1a2438' : '#63b3ed', 
+              color: '#080b10', 
+              padding: '16px 40px', 
+              borderRadius: '14px', 
+              border: 'none', 
+              fontWeight: '700', 
+              fontSize: '16px',
+              cursor: loading ? 'not-allowed' : 'pointer', 
+              transition: 'all 0.3s ease',
+              boxShadow: loading ? 'none' : '0 4px 14px 0 rgba(99, 179, 237, 0.39)'
+            }}
           >
-            {loading ? "AI is Analyzing..." : "Run AI Analysis →"}
+            {loading ? "AI is Thinking..." : "Analyze Professional Profile →"}
           </button>
-        </div>
+        </section>
 
-        {/* RESULTS SECTION */}
         {result && (
-          <div style={{ marginTop: '40px' }}>
-            {/* SCORE BOXES */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-              <div style={{ padding: '20px', backgroundColor: '#141c2e', borderRadius: '12px', border: '1px solid #1a2438' }}>
-                <p style={{ color: '#64748b', fontSize: '12px' }}>ATS SCORE</p>
-                <h2 style={{ fontSize: '48px', color: '#63b3ed' }}>{result.ats_score}/100</h2>
+          <div style={{ marginTop: '50px', animation: 'fadeUp 0.8s ease-out' }}>
+            
+            {/* Score Metrics */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '25px' }}>
+               <ScoreCard title="ATS SCANNER" value={result.ats_score} color="#63b3ed" />
+               <ScoreCard title="HIRE PROBABILITY" value={result.hire_probability} color="#68d391" />
+            </div>
+
+            {/* Analysis Breakdown */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '25px', marginTop: '30px' }}>
+                <ListCard title="✅ Key Strengths" items={result.strengths} color="#68d391" />
+                <ListCard title="⚠️ Critical Gaps" items={result.gaps} color="#fc8181" />
+            </div>
+
+            {/* Recommendations & Verdict */}
+            <div style={{ marginTop: '30px', animation: 'fadeUp 1s ease-out' }}>
+              <div style={{ padding: '30px', backgroundColor: '#141c2e', borderRadius: '20px', borderLeft: '5px solid #4fd1c5', marginBottom: '20px' }}>
+                  <h4 style={{ color: '#4fd1c5', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '10px' }}>🚀 Project Roadmap</h4>
+                  <p style={{ color: '#e2e8f0', fontSize: '16px', lineHeight: '1.6' }}>
+                    Based on your score, prioritizing <strong>LicenseHub</strong> and the <strong>Student Feedback System</strong> is recommended. Integrating <strong>Docker</strong> will bridge your top technical gap.
+                  </p>
               </div>
-              <div style={{ padding: '20px', backgroundColor: '#141c2e', borderRadius: '12px', border: '1px solid #1a2438' }}>
-                <p style={{ color: '#64748b', fontSize: '12px' }}>HIRE PROBABILITY</p>
-                <h2 style={{ fontSize: '48px', color: '#68d391' }}>{result.hire_probability}%</h2>
+
+              <div style={{ padding: '30px', backgroundColor: '#0e1420', borderRadius: '20px', border: '1px solid #1a2438' }}>
+                  <h4 style={{ color: '#63b3ed', marginBottom: '12px' }}>🤖 AI Strategic Verdict</h4>
+                  <p style={{ lineHeight: '1.8', color: '#94a3b8', fontStyle: 'italic', fontSize: '15px' }}>"{result.verdict}"</p>
               </div>
             </div>
 
-            {/* STRENGTHS AND GAPS */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginTop: '20px' }}>
-              <div style={{ padding: '20px', backgroundColor: '#0e1420', borderRadius: '12px', border: '1px solid #1a2438' }}>
-                <h4 style={{ color: '#68d391', marginBottom: '10px' }}>✅ Strengths</h4>
-                <ul style={{ fontSize: '14px', color: '#94a3b8', paddingLeft: '20px' }}>
-                  {result.strengths.map((s: string, i: number) => <li key={i} style={{ marginBottom: '8px' }}>{s}</li>)}
-                </ul>
-              </div>
-              <div style={{ padding: '20px', backgroundColor: '#0e1420', borderRadius: '12px', border: '1px solid #1a2438' }}>
-                <h4 style={{ color: '#fc8181', marginBottom: '10px' }}>⚠️ Gaps</h4>
-                <ul style={{ fontSize: '14px', color: '#94a3b8', paddingLeft: '20px' }}>
-                  {result.gaps.map((g: string, i: number) => <li key={i} style={{ marginBottom: '8px' }}>{g}</li>)}
-                </ul>
-              </div>
-            </div>
-            
-            {/* AI VERDICT */}
-            <div style={{ marginTop: '20px', padding: '20px', backgroundColor: '#0e1420', borderRadius: '12px' }}>
-              <h3 style={{ color: '#4fd1c5' }}>AI Verdict</h3>
-              <p style={{ lineHeight: '1.6', color: '#94a3b8' }}>{result.verdict}</p>
-            </div>
           </div>
         )}
       </div>
+
+      <style jsx>{`
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .analyze-btn:hover {
+          transform: translateY(-2px);
+          filter: brightness(1.1);
+        }
+      `}</style>
     </main>
+  );
+}
+
+/* Reusable Component for Score Cards */
+function ScoreCard({ title, value, color }: any) {
+  return (
+    <div style={{ padding: '30px', backgroundColor: '#141c2e', borderRadius: '24px', border: `1px solid ${color}33`, boxShadow: `0 10px 30px ${color}11` }}>
+      <p style={{ color: '#64748b', fontSize: '12px', fontWeight: '600', letterSpacing: '1.5px' }}>{title}</p>
+      <h2 style={{ fontSize: '64px', color: color, margin: '10px 0', fontWeight: '800' }}>{value}%</h2>
+      <div style={{ width: '100%', height: '8px', backgroundColor: '#080b10', borderRadius: '10px' }}>
+          <div style={{ width: `${value}%`, height: '100%', backgroundColor: color, borderRadius: '10px', transition: 'width 1.5s ease-in-out' }}></div>
+      </div>
+    </div>
+  );
+}
+
+/* Reusable Component for Lists */
+function ListCard({ title, items, color }: any) {
+  return (
+    <div style={{ padding: '30px', backgroundColor: '#0e1420', borderRadius: '20px', border: '1px solid #1a2438' }}>
+        <h4 style={{ color: color, marginBottom: '20px', fontWeight: '700' }}>{title}</h4>
+        {items.map((item: string, i: number) => (
+          <p key={i} style={{ color: '#94a3b8', fontSize: '15px', marginBottom: '12px', display: 'flex', gap: '10px' }}>
+            <span style={{ color: color }}>•</span> {item}
+          </p>
+        ))}
+    </div>
   );
 }
